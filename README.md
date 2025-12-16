@@ -1,4 +1,4 @@
-# 🎬 VideoLens AI - Multimodal Video Search & Discovery Platform
+# 🎬 Multimodal Video Search & Discovery Platform
 
 <p align="center">
   <img src="docs/assets/logo.png" alt="VideoLens AI" width="200"/>
