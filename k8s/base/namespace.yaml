@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: videolens
+  labels:
+    app.kubernetes.io/name: videolens
+    app.kubernetes.io/component: platform
+

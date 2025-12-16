@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: videolens-config
+  namespace: videolens
+  labels:
+    app.kubernetes.io/name: videolens
+data:
+  # API Configuration
+  API_URL: "https://api.videolens.example.com"
+  ENVIRONMENT: "production"
+  DEBUG: "false"
+  LOG_LEVEL: "INFO"
+  
+  # CORS
+  CORS_ORIGINS: "https://videolens.example.com"
+  
+  # Database
+  DATABASE_POOL_SIZE: "20"
+  DATABASE_MAX_OVERFLOW: "10"
+  
+  # ML Models
+  EMBEDDING_MODEL: "sentence-transformers/all-mpnet-base-v2"
+  CLIP_MODEL: "openai/clip-vit-base-patch32"
+  WHISPER_MODEL: "base"
+  
+  # Video Processing
+  MAX_VIDEO_SIZE_MB: "500"
+  VIDEO_CHUNK_DURATION_SECONDS: "30"
+  FRAMES_PER_SECOND: "1.0"
+  
+  # Rate Limiting
+  RATE_LIMIT_REQUESTS: "100"
+  RATE_LIMIT_PERIOD: "60"
+  
+  # Metrics
+  ENABLE_METRICS: "true"
+  ENABLE_TRACING: "true"
+

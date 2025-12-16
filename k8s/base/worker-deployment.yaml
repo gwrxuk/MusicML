@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: videolens
+  labels:
+    app.kubernetes.io/name: videolens
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: videolens
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: videolens
+        app.kubernetes.io/component: worker
+    spec:
+      serviceAccountName: videolens
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: worker
+          image: videolens/api:latest
+          imagePullPolicy: Always
+          command: ["celery", "-A", "app.workers", "worker", "--loglevel=info", "-c", "4"]
+          envFrom:
+            - configMapRef:
+                name: videolens-config
+            - secretRef:
+                name: videolens-secrets
+          resources:
+            requests:
+              cpu: 1000m
+              memory: 4Gi
+            limits:
+              cpu: 4000m
+              memory: 16Gi
+              nvidia.com/gpu: 1  # Optional: for GPU acceleration
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: model-cache
+              mountPath: /app/.cache
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 10Gi
+        - name: model-cache
+          persistentVolumeClaim:
+            claimName: model-cache-pvc
+      tolerations:
+        - key: "nvidia.com/gpu"
+          operator: "Exists"
+          effect: "NoSchedule"
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: worker
+  namespace: videolens
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: worker
+  minReplicas: 2
+  maxReplicas: 50
+  metrics:
+    - type: External
+      external:
+        metric:
+          name: celery_queue_length
+          selector:
+            matchLabels:
+              queue: video_processing
+        target:
+          type: AverageValue
+          averageValue: "10"
+
